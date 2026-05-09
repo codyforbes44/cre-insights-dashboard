@@ -69,6 +69,48 @@ Deno.serve(async (req) => {
 
     const supabase = getServiceClient();
 
+    // ---- Authorization gate ----
+    // The function is invoked by:
+    //  - pg_cron / internal callers using the SERVICE_ROLE key
+    //  - admins from the dashboard for `preview` and manual `send_digest`
+    // Both paths now require a valid Authorization header.
+    const authHeader = req.headers.get('Authorization') || '';
+    const token = authHeader.replace('Bearer ', '').trim();
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+    const isServiceRole = !!token && !!serviceRoleKey && token === serviceRoleKey;
+
+    if (!isServiceRole) {
+      if (!token) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers });
+      }
+      const { data: userRes, error: userErr } = await supabase.auth.getUser(token);
+      const caller = userRes?.user;
+      if (userErr || !caller) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers });
+      }
+      const { data: superRole } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', caller.id)
+        .eq('role', 'super_admin')
+        .maybeSingle();
+      const isSuperAdmin = !!superRole;
+
+      if (action === 'preview') {
+        // Allow super_admin to preview anyone, otherwise only own digest
+        if (!isSuperAdmin && targetUserId && targetUserId !== caller.id) {
+          return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers });
+        }
+        if (!targetUserId) targetUserId = caller.id;
+      } else {
+        // send_digest (or any other write action) requires super_admin
+        if (!isSuperAdmin) {
+          return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers });
+        }
+      }
+    }
+
+
     // Derive "today" in Central time, then build UTC boundaries for the query.
     // This ensures late-evening Central callbacks aren't missed by a UTC-midnight boundary.
     const centralDate = previewDate || new Intl.DateTimeFormat('en-CA', {
