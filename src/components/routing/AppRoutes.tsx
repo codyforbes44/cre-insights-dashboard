@@ -208,7 +208,6 @@ const AppRoutes: React.FC = () => {
       
       {/* Embeddable Apply Page (light mode only, for iframe embedding) */}
       <Route path="/embed/applies" element={<RouteWrapper><EmbedApply /></RouteWrapper>} />
-      <Route path="/embed/apply" element={<RouteWrapper><EmbedApply /></RouteWrapper>} />
       
       {/* Social Platform Apply Routes - cleaner URLs with tracking */}
       <Route path="/x/apply/:jobId" element={<RouteWrapper><XApply /></RouteWrapper>} />
