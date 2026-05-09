@@ -100,6 +100,33 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Handle bulk send for all users
     if (bulkSend) {
+      // Server-side super_admin check (UI guard is bypassable)
+      const authHeader = req.headers.get('Authorization') || '';
+      const token = authHeader.replace('Bearer ', '');
+      if (!token) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        });
+      }
+      const { data: { user: caller }, error: callerErr } = await supabase.auth.getUser(token);
+      if (callerErr || !caller) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401, headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        });
+      }
+      const { data: superRole } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', caller.id)
+        .eq('role', 'super_admin')
+        .maybeSingle();
+      if (!superRole) {
+        logger.warn('Bulk magic-link send forbidden', { userId: caller.id });
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403, headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        });
+      }
+
       // Get all profiles to send magic links to
       const { data: profiles, error: profileError } = await supabase
         .from("profiles")
