@@ -35,7 +35,7 @@ const SocialEmbedApply: React.FC = () => {
   params.set('utm_medium', config.utmMedium);
 
   // Immediate declarative redirect - no intermediate state/render
-  return <Navigate to={`/embed/apply?${params.toString()}`} replace />;
+  return <Navigate to={`/embed/applies?${params.toString()}`} replace />;
 };
 
 export default SocialEmbedApply;
