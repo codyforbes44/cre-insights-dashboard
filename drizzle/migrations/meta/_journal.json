@@ -64,6 +64,13 @@
       "when": 1796537454286,
       "tag": "0008_secure_visitor_session_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796537975554,
+      "tag": "0009_restore_new_user_profile_trigger",
+      "breakpoints": true
     }
   ]
 }
