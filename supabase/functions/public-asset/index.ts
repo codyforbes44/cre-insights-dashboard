@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   const bucket = url.searchParams.get('bucket') || '';
   const path = url.searchParams.get('path') || '';
 
-  if (!ALLOWED_BUCKETS.has(bucket) || !path || path.length > 1024 || path.startsWith('/') || path.includes('..')) {
+  if (!ALLOWED_BUCKETS.has(bucket) || !path || path.length > 1024 || path.startsWith('/') || path.includes('..') || path.startsWith('recovery/')) {
     return new Response('Invalid asset', { status: 400, headers: corsHeaders });
   }
 
