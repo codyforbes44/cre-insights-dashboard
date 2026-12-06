@@ -5654,7 +5654,7 @@ export type Database = {
           enabled: boolean
           full_name: string | null
           id: string
-          organization_id: string
+          organization_id: string | null
           updated_at: string
           user_type: string | null
         }
@@ -5668,7 +5668,7 @@ export type Database = {
           enabled?: boolean
           full_name?: string | null
           id: string
-          organization_id: string
+          organization_id?: string | null
           updated_at?: string
           user_type?: string | null
         }
@@ -5681,7 +5681,7 @@ export type Database = {
           enabled?: boolean
           full_name?: string | null
           id?: string
-          organization_id?: string
+          organization_id?: string | null
           updated_at?: string
           user_type?: string | null
         }
