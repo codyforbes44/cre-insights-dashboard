@@ -9484,6 +9484,19 @@ export type Database = {
         Args: { _enabled: boolean; _org_id: string; _platform_name: string }
         Returns: undefined
       }
+      track_visitor_session: {
+        Args: {
+          p_country?: string
+          p_device_type?: string
+          p_duration_seconds?: number
+          p_organization_id?: string
+          p_session_id: string
+          p_source?: string
+          p_started_at?: string
+          p_visitor_id: string
+        }
+        Returns: undefined
+      }
       update_application_with_audit: {
         Args: {
           application_id: string

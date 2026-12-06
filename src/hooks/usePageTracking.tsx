@@ -117,7 +117,7 @@ const trackPageView = async (
     const { error: sessionError } = await supabase.rpc('track_visitor_session', {
       p_session_id: sessionId,
       p_visitor_id: visitorId,
-      p_organization_id: organizationId || null,
+      p_organization_id: organizationId || undefined,
       p_started_at: new Date(parseInt(sessionStart || Date.now().toString())).toISOString(),
       p_duration_seconds: durationSeconds,
       p_source: source,
