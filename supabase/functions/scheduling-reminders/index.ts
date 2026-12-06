@@ -11,6 +11,7 @@
  */
 
 import { getServiceClient } from '../_shared/supabase-client.ts';
+import { authenticateCronRequest } from '../_shared/cron-auth.ts';
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors-config.ts';
 import { createLogger } from '../_shared/logger.ts';
 
@@ -161,6 +162,9 @@ async function processRecruiterReminder(cb: CallbackRow): Promise<void> {
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflightIfNeeded(req);
   if (preflight) return preflight;
+
+  const authFailure = authenticateCronRequest(req);
+  if (authFailure) return authFailure;
 
   const corsHeaders = getCorsHeaders(req.headers.get('origin'));
   const headers = { ...corsHeaders, 'Content-Type': 'application/json' };

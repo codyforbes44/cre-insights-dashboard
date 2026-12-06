@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from "../_shared/cors-config.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { getServiceClient } from "../_shared/supabase-client.ts";
+import { getPublicAssetUrl } from "../_shared/public-asset-url.ts";
 
 const logger = createLogger('generate-og-images');
 
@@ -117,12 +118,10 @@ serve(async (req) => {
 
         if (uploadError) throw new Error(`Storage upload failed: ${uploadError.message}`);
 
-        const { data: publicUrlData } = supabase.storage
-          .from("page-assets")
-          .getPublicUrl(filePath);
+        const publicUrl = getPublicAssetUrl("page-assets", filePath);
 
-        results[image.key] = { success: true, url: publicUrlData.publicUrl };
-        logger.info(`OG image generated: ${image.key}`, { url: publicUrlData.publicUrl });
+        results[image.key] = { success: true, url: publicUrl };
+        logger.info(`OG image generated: ${image.key}`, { url: publicUrl });
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         logger.error(`OG image failed: ${image.key}`, err);

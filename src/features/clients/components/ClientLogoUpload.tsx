@@ -6,6 +6,7 @@ import { LogoAvatar, LogoAvatarImage, LogoAvatarFallback } from '@/components/ui
 import { Upload, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { logger } from '@/lib/logger';
+import { getAssetPathFromUrl, getPublicAssetUrl } from '@/lib/publicAsset';
 
 interface ClientLogoUploadProps {
   clientId: string;
@@ -52,7 +53,7 @@ export const ClientLogoUpload: React.FC<ClientLogoUploadProps> = ({
     try {
       // Delete old logo if exists
       if (logoUrl) {
-        const oldPath = logoUrl.split('/').pop();
+        const oldPath = getAssetPathFromUrl(logoUrl, 'client-logos');
         if (oldPath) {
           await supabase.storage.from('client-logos').remove([oldPath]);
         }
@@ -67,10 +68,7 @@ export const ClientLogoUpload: React.FC<ClientLogoUploadProps> = ({
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('client-logos')
-        .getPublicUrl(fileName);
+      const publicUrl = getPublicAssetUrl('client-logos', fileName);
 
       // Update client record
       const { error: updateError } = await supabase
@@ -121,9 +119,9 @@ export const ClientLogoUpload: React.FC<ClientLogoUploadProps> = ({
     setUploading(true);
 
     try {
-      const fileName = logoUrl.split('/').pop();
-      if (fileName) {
-        await supabase.storage.from('client-logos').remove([fileName]);
+      const filePath = getAssetPathFromUrl(logoUrl, 'client-logos');
+      if (filePath) {
+        await supabase.storage.from('client-logos').remove([filePath]);
       }
 
       const { error: updateError } = await supabase

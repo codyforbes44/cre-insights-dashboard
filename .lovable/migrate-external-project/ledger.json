@@ -1,0 +1,90 @@
+{
+  "source": "github",
+  "source_location": "existing project working tree",
+  "capabilities": [
+    {
+      "capability": "application code and routes",
+      "source": "existing React 18, Vite, TypeScript and Tailwind working tree",
+      "outcome": "preserve",
+      "status": "in_progress",
+      "next_action": "Verify the existing routes against the recovered Cloud backend."
+    },
+    {
+      "capability": "database schema",
+      "source": "486 historical SQL migration files",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Restore the public schema, functions, grants and access policies in Lovable Cloud."
+    },
+    {
+      "capability": "application records",
+      "source": "no record exports in GitHub",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request filtered CSV or JSON exports of application tables after preview recovery."
+    },
+    {
+      "capability": "authentication identities",
+      "source": "existing email and social authentication call sites; no user export",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Configure Cloud authentication and request original user IDs and email addresses."
+    },
+    {
+      "capability": "authorization, profiles, roles and memberships",
+      "source": "SQL policies, profiles, user_roles and organization assignment call sites",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Restore server-side role checks and map imported users only after verified email ownership."
+    },
+    {
+      "capability": "uploaded file metadata and bytes",
+      "source": "storage call sites and bucket policies",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Recreate buckets and policies; request original storage exports for file bytes."
+    },
+    {
+      "capability": "external providers",
+      "source": "Twilio, ElevenLabs, Nylas, Resend, Meta, LinkedIn, X, WhatsApp, Google and AI provider call sites",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Retain integrations and securely request only credentials needed for live verification."
+    },
+    {
+      "capability": "public endpoints, callbacks and webhooks",
+      "source": "existing Edge Functions and route call sites",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Deploy functions to Cloud and verify representative public and authenticated requests."
+    },
+    {
+      "capability": "scheduled jobs",
+      "source": "SQL schedules and scheduling function call sites",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Inventory and recreate only required schedules after their target functions are deployed."
+    },
+    {
+      "capability": "secrets",
+      "source": "variable names detected without reading sensitive files",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Request required provider credentials through secure secret forms immediately before verification."
+    },
+    {
+      "capability": "cutover",
+      "source": "disconnected former backend and existing public application URL",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Keep the app on Lovable Cloud and verify that no frontend runtime dependency remains on the former backend."
+    },
+    {
+      "capability": "verification",
+      "source": "migration manifest and existing tests",
+      "outcome": "verify",
+      "status": "pending",
+      "next_action": "Verify typecheck, important routes, representative data writes, authentication and access isolation."
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders } from '../_shared/cors-config.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { getServiceClient } from '../_shared/supabase-client.ts';
+import { getPublicAssetUrl } from '../_shared/public-asset-url.ts';
 
 const logger = createLogger('generate-founders-pass-creative');
 
@@ -134,11 +135,7 @@ serve(async (req) => {
 
     if (uploadError) throw new Error(`Storage upload failed: ${uploadError.message}`);
 
-    const { data: publicUrlData } = supabase.storage
-      .from("page-assets")
-      .getPublicUrl(filename);
-
-    const mediaUrl = publicUrlData.publicUrl;
+    const mediaUrl = getPublicAssetUrl("page-assets", filename);
     logger.info("Image uploaded", { mediaUrl });
 
     let adCopy = {

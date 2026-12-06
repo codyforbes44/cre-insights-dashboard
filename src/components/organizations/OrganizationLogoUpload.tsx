@@ -16,6 +16,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { getAssetPathFromUrl, getPublicAssetUrl } from '@/lib/publicAsset';
 
 interface OrganizationLogoUploadProps {
   organizationId: string;
@@ -83,12 +84,7 @@ export const OrganizationLogoUpload = ({
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
-      const { data: publicUrlData } = supabase.storage
-        .from('organization-logos')
-        .getPublicUrl(fileName);
-
-      const logoUrl = publicUrlData.publicUrl;
+      const logoUrl = getPublicAssetUrl('organization-logos', fileName);
 
       // Update organization in database
       const { error: updateError } = await supabase
@@ -121,11 +117,8 @@ export const OrganizationLogoUpload = ({
 
     setIsDeleting(true);
     try {
-      // Extract file path from URL
-      const url = new URL(currentLogoUrl);
-      const pathParts = url.pathname.split('/');
-      const fileName = pathParts[pathParts.length - 1];
-      const filePath = `${organizationSlug}/${fileName}`;
+      const filePath = getAssetPathFromUrl(currentLogoUrl, 'organization-logos');
+      if (!filePath) throw new Error('Unable to locate the existing logo file');
 
       // Delete from storage
       const { error: deleteError } = await supabase.storage

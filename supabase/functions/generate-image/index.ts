@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from "../_shared/cors-config.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { getServiceClient } from "../_shared/supabase-client.ts";
+import { getPublicAssetUrl } from "../_shared/public-asset-url.ts";
 
 const logger = createLogger('generate-image');
 
@@ -76,14 +77,12 @@ serve(async (req) => {
       throw new Error(`Storage upload failed: ${uploadError.message}`);
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from("page-assets")
-      .getPublicUrl(filePath);
+    const publicUrl = getPublicAssetUrl("page-assets", filePath);
 
     return new Response(
       JSON.stringify({
         success: true,
-        url: publicUrlData.publicUrl,
+        url: publicUrl,
         format: imageFormat,
         filename: filePath,
       }),

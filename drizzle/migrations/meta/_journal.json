@@ -1,5 +1,69 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796537179236,
+      "tag": "0000_stage_schema_download",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796537215613,
+      "tag": "0001_stage_corrected_schema_download",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796537244966,
+      "tag": "0002_stage_ordered_schema_download",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796537275596,
+      "tag": "0003_stage_cloud_compatible_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796537309717,
+      "tag": "0004_stage_final_schema_download",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796537321048,
+      "tag": "0005_restore_application_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796537365762,
+      "tag": "0006_restore_schema_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796537395058,
+      "tag": "0007_restore_private_storage_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796537454286,
+      "tag": "0008_secure_visitor_session_tracking",
+      "breakpoints": true
+    }
+  ]
 }

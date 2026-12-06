@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable';
 import { logger } from '@/lib/logger';
 
 export type UserType = 'organization' | 'jobseeker';
@@ -314,20 +315,27 @@ export function useAuthForm(): UseAuthFormReturn {
     setError('');
     
     try {
-      logger.debug('[AUTH_FORM] handleOAuthSignIn - calling supabase.auth.signInWithOAuth', { context: 'useAuthForm' });
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/auth`,
-        },
-      });
-      
-      if (error) {
-        logger.error('[AUTH_FORM] handleOAuthSignIn - error', error, { context: 'useAuthForm' });
-        throw error;
+      if (provider !== 'google' && provider !== 'azure') {
+        throw new Error('This social sign-in method is not supported.');
       }
-      
-      logger.debug('[AUTH_FORM] handleOAuthSignIn - OAuth redirect initiated', { context: 'useAuthForm' });
+
+      const managedProvider = provider === 'azure' ? 'microsoft' : 'google';
+      logger.debug('[AUTH_FORM] handleOAuthSignIn - calling managed Cloud OAuth', { context: 'useAuthForm' });
+      const result = await lovable.auth.signInWithOAuth(managedProvider, {
+        redirect_uri: `${window.location.origin}/auth`,
+      });
+
+      if (result.error) {
+        logger.error('[AUTH_FORM] handleOAuthSignIn - error', result.error, { context: 'useAuthForm' });
+        throw result.error;
+      }
+
+      if (result.redirected) {
+        logger.debug('[AUTH_FORM] handleOAuthSignIn - OAuth redirect initiated', { context: 'useAuthForm' });
+        return;
+      }
+
+      setOauthLoading(null);
     } catch (error: any) {
       const providerNames: Record<OAuthProvider, string> = {
         google: 'Google',

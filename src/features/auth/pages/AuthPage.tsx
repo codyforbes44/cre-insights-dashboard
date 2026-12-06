@@ -11,7 +11,7 @@ import { Eye, EyeOff, AlertCircle, Briefcase, UserCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { SocialAuthButtons } from '../components/SocialAuthButtons';
 import type { OAuthProvider } from '../hooks/useAuthForm';
-import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable';
 import { Brand } from '@/components/common/Brand';
 
 const AuthPage = () => {
@@ -68,14 +68,18 @@ const AuthPage = () => {
     setError('');
     
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/auth`,
-        },
-      });
-      
-      if (error) throw error;
+      if (provider !== 'google' && provider !== 'azure') {
+        throw new Error('This social sign-in method is not supported.');
+      }
+
+      const result = await lovable.auth.signInWithOAuth(
+        provider === 'azure' ? 'microsoft' : 'google',
+        { redirect_uri: `${window.location.origin}/auth` },
+      );
+
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      setOauthLoading(null);
     } catch (error: any) {
       const providerNames: Record<string, string> = {
         google: 'Google',

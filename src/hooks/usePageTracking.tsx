@@ -102,15 +102,6 @@ const trackPageView = async (
       ? Math.floor((Date.now() - parseInt(sessionStart)) / 1000)
       : 0;
 
-    // Get current page count for session
-    const { count } = await supabase
-      .from('page_views')
-      .select('*', { count: 'exact', head: true })
-      .eq('session_id', sessionId);
-
-    const pageCount = (count || 0) + 1;
-    const bounced = pageCount === 1 && durationSeconds < 30; // Consider bounced if only 1 page and less than 30 seconds
-
     // Classify source from referrer
     const classifySource = (ref: string): string => {
       if (!ref) return 'Direct';
@@ -122,24 +113,17 @@ const trackPageView = async (
 
     const source = classifySource(referrer);
 
-    // Upsert session
-    const { error: sessionError } = await supabase
-      .from('visitor_sessions')
-      .upsert({
-        session_id: sessionId,
-        visitor_id: visitorId,
-        organization_id: organizationId || null,
-        started_at: new Date(parseInt(sessionStart || Date.now().toString())).toISOString(),
-        ended_at: new Date().toISOString(),
-        duration_seconds: durationSeconds,
-        page_count: pageCount,
-        source: source,
-        device_type: deviceType,
-        country: 'US',
-        bounced: bounced
-      }, {
-        onConflict: 'session_id'
-      });
+    // Record through a constrained RPC so visitors never need direct table access.
+    const { error: sessionError } = await supabase.rpc('track_visitor_session', {
+      p_session_id: sessionId,
+      p_visitor_id: visitorId,
+      p_organization_id: organizationId || null,
+      p_started_at: new Date(parseInt(sessionStart || Date.now().toString())).toISOString(),
+      p_duration_seconds: durationSeconds,
+      p_source: source,
+      p_device_type: deviceType,
+      p_country: 'US',
+    });
 
     if (sessionError) {
       logger.error('Error tracking session', sessionError, { context: 'page-tracking' });
@@ -186,14 +170,13 @@ export const usePageTracking = (overrideOrganizationId?: string) => {
         const durationSeconds = Math.floor((Date.now() - parseInt(sessionStart)) / 1000);
         
         try {
-          // Update session on unload using supabase client
-          await supabase
-            .from('visitor_sessions')
-            .update({
-              ended_at: new Date().toISOString(),
-              duration_seconds: durationSeconds
-            })
-            .eq('session_id', sessionId);
+          const visitorId = getVisitorId();
+          await supabase.rpc('track_visitor_session', {
+            p_session_id: sessionId,
+            p_visitor_id: visitorId,
+            p_started_at: new Date(parseInt(sessionStart)).toISOString(),
+            p_duration_seconds: durationSeconds,
+          });
         } catch (error) {
           logger.error('Error tracking session end', error, { context: 'page-tracking' });
         }

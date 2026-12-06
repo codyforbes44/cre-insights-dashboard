@@ -1,5 +1,7 @@
 # Roadmap
 
-- [x] Restore usable Supabase table definitions for the existing app after Cloud enablement
-- [x] Fix all remaining preview TypeScript errors
-- [x] Verify the preview typecheck and commit the fixes
+- [x] Inventory the existing schema, authentication, storage, functions and schedules
+- [ ] Restore the application schema and access policies in Lovable Cloud
+- [x] Deploy and configure the existing backend functions and required authentication
+- [ ] Verify the preview, important routes and representative database behavior
+- [ ] Hand off missing application records, users and storage exports
