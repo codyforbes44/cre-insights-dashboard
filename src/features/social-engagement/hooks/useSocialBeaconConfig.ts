@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesInsert } from '@/integrations/supabase/types';
 import { useToast } from '@/hooks/use-toast';
 import type { SocialBeaconConfigRecord, PlatformConnectionStatus } from '../types/adCreative.types';
 import { SOCIAL_BEACONS, type SocialBeaconPlatform } from '../config/socialBeacons.config';
@@ -101,15 +102,20 @@ export function useSocialBeaconConfig(organizationId?: string | null) {
     }) => {
       const existingConfig = getConfigByPlatform(platform);
       
+      const featureUpdate = feature === 'auto_engage_enabled'
+        ? { auto_engage_enabled: enabled }
+        : { ad_creative_enabled: enabled };
+      const configUpdate: TablesInsert<'social_beacon_configurations'> = {
+        id: existingConfig?.id,
+        platform,
+        organization_id: organizationId || null,
+        ...featureUpdate,
+        updated_at: new Date().toISOString(),
+      };
+
       const { error } = await supabase
         .from('social_beacon_configurations')
-        .upsert({
-          id: existingConfig?.id,
-          platform,
-          organization_id: organizationId || null,
-          [feature]: enabled,
-          updated_at: new Date().toISOString(),
-        }, {
+        .upsert(configUpdate, {
           onConflict: 'platform,organization_id',
         });
 

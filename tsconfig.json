@@ -5,6 +5,12 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "paths": {
+      "@/integrations/supabase/client": [
+        "./src/integrations/supabase/legacy-client.ts"
+      ],
+      "@/integrations/supabase/types": [
+        "./src/integrations/supabase/legacy-types.ts"
+      ],
       "@/*": [
         "./src/*"
       ]

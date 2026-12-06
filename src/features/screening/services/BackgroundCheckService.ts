@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
 
 export interface BGCProvider {
@@ -187,7 +188,7 @@ export class BackgroundCheckService {
   ): Promise<BGCConnection> {
     logger.debug('BackgroundCheckService: Updating connection', { connectionId });
 
-    const updatePayload: Record<string, unknown> = {};
+    const updatePayload: TablesUpdate<'organization_bgc_connections'> = {};
     if (updates.credentials) updatePayload.credentials = updates.credentials;
     if (updates.isEnabled !== undefined) updatePayload.is_enabled = updates.isEnabled;
     if (updates.isDefault !== undefined) updatePayload.is_default = updates.isDefault;

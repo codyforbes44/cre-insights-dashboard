@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { supabase as supabaseClient } from '@/integrations/supabase/client';
 import { BaseFeatureService } from '@/features/shared/services/BaseFeatureService';
 import { ApiResponse, FilterOptions } from '@/features/shared/types/feature.types';
 import { createCrudValidation, commonSchemas } from '@/features/shared/utils/featureValidation';
@@ -172,8 +173,7 @@ class JobsService extends BaseFeatureService {
   }
 
   private get supabase() {
-    // Access the supabase instance from parent class
-    return (this as any).supabase || require('@/integrations/supabase/client').supabase;
+    return supabaseClient;
   }
 }
 

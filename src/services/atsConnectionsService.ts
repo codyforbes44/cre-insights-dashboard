@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
+import type { Json, TablesUpdate } from '@/integrations/supabase/types';
 
 export interface ATSSystem {
   id: string;
@@ -282,7 +282,7 @@ class ATSConnectionsService {
     connectionId: string, 
     data: UpdateATSConnectionData
   ): Promise<ATSConnection> {
-    const updateData: Record<string, unknown> = {};
+    const updateData: TablesUpdate<'ats_connections'> = {};
     
     if (data.name !== undefined) updateData.name = data.name;
     if (data.credentials !== undefined) updateData.credentials = data.credentials;

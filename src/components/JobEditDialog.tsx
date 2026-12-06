@@ -1,6 +1,7 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -51,16 +52,18 @@ const JobEditDialog: React.FC<JobEditDialogProps> = ({ job, open, onOpenChange, 
     experience_level: string;
   }) => {
     try {
+      const updates: TablesUpdate<'job_listings'> = {
+        title: data.title,
+        job_description: data.description,
+        location: data.location,
+        status: data.status,
+        experience_level: data.experience_level,
+        updated_at: new Date().toISOString(),
+      };
+
       const { error } = await supabase
         .from('job_listings')
-        .update({
-          title: data.title,
-          description: data.description,
-          location: data.location,
-          status: data.status,
-          experience_level: data.experience_level,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updates)
         .eq('id', job.id);
 
       if (error) throw error;

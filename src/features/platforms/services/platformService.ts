@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { Platform } from '../types';
 import { logger } from '@/lib/logger';
 
@@ -62,7 +63,7 @@ export class PlatformService {
    */
   static async updatePlatform(
     id: string, 
-    updates: Partial<Omit<Platform, 'id' | 'created_at'>>
+    updates: TablesUpdate<'platforms'>
   ): Promise<Platform> {
     logger.debug('Updating platform', { id, context: 'platform-service' });
     
