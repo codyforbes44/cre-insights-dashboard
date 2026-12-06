@@ -7,6 +7,7 @@ import { getCorsHeaders } from "../_shared/cors-config.ts";
 import { successResponse, errorResponse } from "../_shared/response.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { getServiceClient } from "../_shared/supabase-client.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { detectVoicemail } from "../_shared/voicemail-detection.ts";
 import { sendVoicemailVerificationSms } from "../_shared/sms-verification.ts";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
@@ -191,6 +192,12 @@ if (import.meta.main) {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  const scheduledBody = await req.clone().json().catch(() => ({}));
+  if (scheduledBody.process_queue || scheduledBody.sync_initiated) {
+    const authFailure = authenticateCronRequest(req);
+    if (authFailure) return authFailure;
   }
 
   try {

@@ -6,6 +6,7 @@ import { lookupCityState } from "../_shared/zip-lookup.ts";
 import { extractFromTranscript, ExtractedData } from "../_shared/transcript-parser.ts";
 import { normalizePhone, containsSpokenDigits } from "../_shared/phone-utils.ts";
 import { maybeDispatchHayesToApplyAI } from "../_shared/hayes-dispatch.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
 const logger = createLogger('sync-voice-applications');
 
@@ -74,6 +75,9 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
+
+  const authFailure = authenticateCronRequest(req);
+  if (authFailure) return authFailure;
 
   const startTime = Date.now();
 

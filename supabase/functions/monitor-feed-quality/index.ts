@@ -8,6 +8,7 @@ import { getCorsHeaders } from '../_shared/cors-config.ts'
 import { successResponse, errorResponse } from '../_shared/response.ts'
 import { wrapHandler } from '../_shared/error-handler.ts'
 import { getServiceClient } from '../_shared/supabase-client.ts'
+import { authenticateCronRequest } from '../_shared/cron-auth.ts'
 import { createLogger } from '../_shared/logger.ts'
 
 const logger = createLogger('monitor-feed-quality');
@@ -109,6 +110,9 @@ const handler = wrapHandler(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(origin) });
   }
+
+  const authFailure = authenticateCronRequest(req);
+  if (authFailure) return authFailure;
 
   logger.info('Feed quality monitoring started');
   const supabase = getServiceClient();

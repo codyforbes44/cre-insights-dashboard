@@ -9,6 +9,7 @@
  */
 
 import { getServiceClient } from '../_shared/supabase-client.ts';
+import { authenticateCronRequest } from '../_shared/cron-auth.ts';
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors-config.ts';
 import { getSender } from '../_shared/email-config.ts';
 import { createLogger } from '../_shared/logger.ts';
@@ -45,6 +46,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
   const headers = { ...corsHeaders, 'Content-Type': 'application/json' };
+  const isCronRequest = authenticateCronRequest(req) === null;
 
   try {
     let action = 'send_digest';
@@ -79,7 +81,7 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
     const isServiceRole = !!token && !!serviceRoleKey && token === serviceRoleKey;
 
-    if (!isServiceRole) {
+    if (!isCronRequest && !isServiceRole) {
       if (!token) {
         return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers });
       }

@@ -31,7 +31,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.fetch-application-feeds]
-verify_jwt = true
+verify_jwt = false
 
 [functions.job-feed-xml]
 verify_jwt = false

@@ -6,4 +6,5 @@
 - [x] Restore organization/client logos and page assets as private files served through the asset proxy
 - [x] Verify the preview, important routes and representative database behavior
 - [ ] Hand off missing application records, users and storage exports (needs the user's exports)
-- [ ] Recreate scheduled jobs and provider credentials in Cloud (needs the user's go-ahead on run frequency and cost)
+- [x] Restore 13 scheduled jobs, verify their cadence, and confirm the first outbound-call runs
+- [ ] Restore provider credentials (needs the user's provider credentials)

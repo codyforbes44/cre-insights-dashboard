@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createLogger } from '../_shared/logger.ts';
+import { authenticateCronRequest } from '../_shared/cron-auth.ts';
 
 const logger = createLogger('syndication-push');
 
@@ -36,6 +37,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const authFailure = authenticateCronRequest(req);
+  if (authFailure) return authFailure;
 
   try {
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);

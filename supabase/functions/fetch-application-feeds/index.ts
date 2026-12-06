@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
 import { createLogger } from '../_shared/logger.ts'
 import { getServiceClient } from '../_shared/supabase-client.ts'
+import { authenticateCronRequest } from '../_shared/cron-auth.ts'
 
 const logger = createLogger('fetch-application-feeds')
 
@@ -16,6 +17,9 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const authFailure = authenticateCronRequest(req);
+  if (authFailure) return authFailure;
 
   try {
     let user: string = '*';
